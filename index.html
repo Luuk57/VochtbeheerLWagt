@@ -259,7 +259,7 @@
 
     <div id="installBanner" class="install-banner">
       <span>Installeer Vocht Monitor als app op je apparaat.</span>
-      <button type="button" class="install-btn" onclick="installeerPwa()">Installeren</button>
+      <button type="button" id="installBtn" class="install-btn" onclick="installeerPwa()">Installeren</button>
     </div>
 
     <div id="urlBox" class="url-box">
@@ -338,8 +338,7 @@
   </div>
 
   <script>
-    // Vul hier eventueel direct je Apps Script Web-app URL in, of gebruik de '⚙ URL' knop in de app
-    const STANDAARD_SCRIPT_URL = '';
+    const STANDAARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
     const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
     const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v1';
 
@@ -581,7 +580,6 @@
       btn.textContent = 'Bezig met opslaan...';
 
       try {
-        // text/plain voorkomt CORS preflight-blokkades bij Google Apps Script Web-apps
         const resp = await fetch(scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
