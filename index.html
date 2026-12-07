@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vocht Monitor">
+  <link rel="manifest" href="./manifest.json">
+  <title>💧 Vocht Monitor — PWA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .small-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .install-banner {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #0c2a3e;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .install-banner.visible {
+      display: flex;
+    }
+    .install-btn {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .url-box {
+      display: none;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .url-box.open {
+      display: block;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .meter-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .meter-top, .meter-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .meter-bottom {
+      margin-top: 8px;
+    }
+    .over-limiet {
+      color: #f87171 !important;
+    }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background-color: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #22c55e;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .col {
+      flex: 1;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input[type="date"],
+    input[type="time"],
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    .custom-panel {
+      display: none;
+      background: #0c2a3e;
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .custom-panel.active {
+      display: block;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #7dd3fc;
+      cursor: pointer;
+    }
+    .check-label input {
+      width: 18px;
+      height: 18px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button.primary {
+      flex: 2;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      background-color: #38bdf8;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button.primary:disabled {
+      background-color: #64748b;
+      color: #e2e8f0;
+      cursor: not-allowed;
+    }
+    button.secondary {
+      flex: 1;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background-color: #334155;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .status {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .status.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid #22c55e;
+    }
+    .status.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>💧 Vocht Monitor</h1>
+      <div class="header-actions">
+        <button type="button" class="small-btn" onclick="laadGegevens()">↻ Sync</button>
+        <button type="button" class="small-btn" onclick="toggleUrlBox()">⚙ URL</button>
+      </div>
+    </div>
+
+    <div id="installBanner" class="install-banner">
+      <span>Installeer Vocht Monitor als app op je apparaat.</span>
+      <button type="button" class="install-btn" onclick="installeerPwa()">Installeren</button>
+    </div>
+
+    <div id="urlBox" class="url-box">
+      <label for="scriptUrlInput">Apps Script Web-app URL (LWagt07122026)</label>
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="actions" style="margin-top: 10px;">
+        <button type="button" class="primary" onclick="bewaarScriptUrl()">URL opslaan &amp; laden</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meter-box">
+        <div class="meter-top">
+          <span>Gedronken:</span>
+          <span id="gedronkenTekst">0 / 1000 ml</span>
+        </div>
+        <div class="progress-track">
+          <div id="meterBalk" class="progress-fill"></div>
+        </div>
+        <div class="meter-bottom">
+          <span>Over:</span>
+          <span id="overTekst">1000 ml</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="datum">Datum</label>
+          <input type="date" id="datum" onchange="laadGegevens()">
+        </div>
+        <div class="col">
+          <label for="tijd">Tijd</label>
+          <input type="time" id="tijd">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="produktSelect">Produkt</label>
+        <select id="produktSelect" onchange="bijProduktKeuze()">
+          <option value="">Laden...</option>
+        </select>
+      </div>
+
+      <div id="customProduktPanel" class="custom-panel">
+        <label for="customProduktInput">Nieuw Custom Produkt</label>
+        <input type="text" id="customProduktInput" placeholder="Bijv. Bouillon, Melk, Soep...">
+        <label class="check-label">
+          <input type="checkbox" id="opslaanProduktCheck" checked>
+          Toevoegen aan Instellingen (kolom A)
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
+        <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
+          <option value="">Laden...</option>
+        </select>
+      </div>
+
+      <div id="customHoeveelheidPanel" class="custom-panel">
+        <label for="customHoeveelheidInput">Nieuwe Custom Hoeveelheid (ml)</label>
+        <input type="number" id="customHoeveelheidInput" min="1" step="1" placeholder="Bijv. 125">
+        <label class="check-label">
+          <input type="checkbox" id="opslaanHoeveelheidCheck" checked>
+          Toevoegen aan Instellingen (kolom B)
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">🕒 Nu</button>
+        <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">💾 Opslaan</button>
+      </div>
+
+      <div id="statusBericht" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    // Vul hier eventueel direct je Apps Script Web-app URL in, of gebruik de '⚙ URL' knop in de app
+    const STANDAARD_SCRIPT_URL = '';
+    const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
+    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v1';
+
+    let deferredPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('visible');
+    });
+
+    function installeerPwa() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        document.getElementById('installBanner').classList.remove('visible');
+      });
+    }
+
+    function getScriptUrl() {
+      return (localStorage.getItem(URL_STORAGE_KEY) || STANDAARD_SCRIPT_URL || '').trim();
+    }
+
+    function toggleUrlBox() {
+      const box = document.getElementById('urlBox');
+      document.getElementById('scriptUrlInput').value = getScriptUrl();
+      box.classList.toggle('open');
+    }
+
+    function bewaarScriptUrl() {
+      const val = document.getElementById('scriptUrlInput').value.trim();
+      localStorage.setItem(URL_STORAGE_KEY, val);
+      document.getElementById('urlBox').classList.remove('open');
+      laadGegevens();
+    }
+
+    window.onload = function () {
+      zetHuidigeDatumEnTijd();
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || 'null');
+        if (cached && cached.producten) {
+          vulApp(cached);
+        }
+      } catch (e) {}
+
+      if (!getScriptUrl()) {
+        document.getElementById('urlBox').classList.add('open');
+        toonFout('Vul eerst je Apps Script Web-app URL in via de URL-balk hierboven.');
+        return;
+      }
+
+      laadGegevens();
+    };
+
+    function zetHuidigeDatumEnTijd() {
+      const nu = new Date();
+      const jaar = nu.getFullYear();
+      const maand = String(nu.getMonth() + 1).padStart(2, '0');
+      const dag = String(nu.getDate()).padStart(2, '0');
+      const uren = String(nu.getHours()).padStart(2, '0');
+      const minuten = String(nu.getMinutes()).padStart(2, '0');
+
+      document.getElementById('datum').value = `${jaar}-${maand}-${dag}`;
+      document.getElementById('tijd').value = `${uren}:${minuten}`;
+    }
+
+    async function laadGegevens() {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        document.getElementById('urlBox').classList.add('open');
+        return;
+      }
+
+      const datum = document.getElementById('datum').value;
+      try {
+        const resp = await fetch(`${scriptUrl}?action=data&datum=${encodeURIComponent(datum)}`, {
+          method: 'GET'
+        });
+        const json = await resp.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'Ophalen mislukt');
+        }
+        try {
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(json.data));
+        } catch (e) {}
+        vulApp(json.data);
+        wisStatus();
+      } catch (err) {
+        toonFout(err.message || String(err));
+      }
+    }
+
+    function vulApp(data, geselecteerdProdukt, geselecteerdeHoeveelheid) {
+      updateMeter(data.dagTotaal, data.overMl, data.dagLimiet);
+
+      const prodSelect = document.getElementById('produktSelect');
+      prodSelect.innerHTML = '';
+
+      const legeProd = document.createElement('option');
+      legeProd.value = '';
+      legeProd.textContent = '-- Kies een product --';
+      prodSelect.appendChild(legeProd);
+
+      (data.producten || []).forEach(naam => {
+        const opt = document.createElement('option');
+        opt.value = naam;
+        opt.textContent = naam;
+        prodSelect.appendChild(opt);
+      });
+
+      const customProdOpt = document.createElement('option');
+      customProdOpt.value = '__CUSTOM__';
+      customProdOpt.textContent = '➕ Custom product...';
+      prodSelect.appendChild(customProdOpt);
+
+      if (geselecteerdProdukt) {
+        prodSelect.value = geselecteerdProdukt;
+      }
+
+      const hoevSelect = document.getElementById('hoeveelheidSelect');
+      hoevSelect.innerHTML = '';
+
+      const legeHoev = document.createElement('option');
+      legeHoev.value = '';
+      legeHoev.textContent = '-- Kies hoeveelheid --';
+      hoevSelect.appendChild(legeHoev);
+
+      (data.hoeveelheden || []).forEach(ml => {
+        const opt = document.createElement('option');
+        opt.value = String(ml);
+        opt.textContent = `${ml} ml`;
+        hoevSelect.appendChild(opt);
+      });
+
+      const customHoevOpt = document.createElement('option');
+      customHoevOpt.value = '__CUSTOM__';
+      customHoevOpt.textContent = '➕ Custom hoeveelheid...';
+      hoevSelect.appendChild(customHoevOpt);
+
+      if (geselecteerdeHoeveelheid) {
+        hoevSelect.value = String(geselecteerdeHoeveelheid);
+      }
+    }
+
+    function updateMeter(totaal, overMl, limiet) {
+      const pct = Math.min(100, Math.round((totaal / limiet) * 100));
+      const balk = document.getElementById('meterBalk');
+      const gedronkenEl = document.getElementById('gedronkenTekst');
+      const overEl = document.getElementById('overTekst');
+      const isOverLimiet = totaal > limiet;
+
+      gedronkenEl.textContent = `${totaal} / ${limiet} ml (${pct}%)`;
+      overEl.textContent = `${overMl} ml`;
+      balk.style.width = `${pct}%`;
+
+      if (isOverLimiet) {
+        balk.style.backgroundColor = '#ef4444';
+        gedronkenEl.classList.add('over-limiet');
+        overEl.classList.add('over-limiet');
+      } else {
+        gedronkenEl.classList.remove('over-limiet');
+        overEl.classList.remove('over-limiet');
+        balk.style.backgroundColor = totaal >= limiet * 0.8 ? '#f59e0b' : '#22c55e';
+      }
+    }
+
+    function bijProduktKeuze() {
+      const val = document.getElementById('produktSelect').value;
+      const panel = document.getElementById('customProduktPanel');
+      if (val === '__CUSTOM__') {
+        panel.classList.add('active');
+        document.getElementById('customProduktInput').focus();
+      } else {
+        panel.classList.remove('active');
+      }
+    }
+
+    function bijHoeveelheidKeuze() {
+      const val = document.getElementById('hoeveelheidSelect').value;
+      const panel = document.getElementById('customHoeveelheidPanel');
+      if (val === '__CUSTOM__') {
+        panel.classList.add('active');
+        document.getElementById('customHoeveelheidInput').focus();
+      } else {
+        panel.classList.remove('active');
+      }
+    }
+
+    async function opslaanInvoer() {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        document.getElementById('urlBox').classList.add('open');
+        toonFout('Vul eerst je Apps Script Web-app URL in.');
+        return;
+      }
+
+      const btn = document.getElementById('opslaanBtn');
+      const prodSelectVal = document.getElementById('produktSelect').value;
+      const isCustomProdukt = prodSelectVal === '__CUSTOM__';
+      const produktNaam = isCustomProdukt
+        ? document.getElementById('customProduktInput').value.trim()
+        : prodSelectVal;
+
+      const hoevSelectVal = document.getElementById('hoeveelheidSelect').value;
+      const isCustomHoeveelheid = hoevSelectVal === '__CUSTOM__';
+      const hoeveelheidWaarde = isCustomHoeveelheid
+        ? document.getElementById('customHoeveelheidInput').value
+        : hoevSelectVal;
+
+      const payload = {
+        datum: document.getElementById('datum').value,
+        tijd: document.getElementById('tijd').value,
+        isCustomProdukt: isCustomProdukt,
+        produkt: produktNaam,
+        opslaanProdukt: document.getElementById('opslaanProduktCheck').checked,
+        isCustomHoeveelheid: isCustomHoeveelheid,
+        hoeveelheid: hoeveelheidWaarde,
+        opslaanHoeveelheid: document.getElementById('opslaanHoeveelheidCheck').checked
+      };
+
+      if (!payload.produkt) {
+        toonFout('Kies een product of vul een custom productnaam in.');
+        return;
+      }
+      if (!payload.hoeveelheid || Number(payload.hoeveelheid) <= 0) {
+        toonFout('Kies een hoeveelheid of vul een geldig aantal ml in.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Bezig met opslaan...';
+
+      try {
+        // text/plain voorkomt CORS preflight-blokkades bij Google Apps Script Web-apps
+        const resp = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'Opslaan mislukt');
+        }
+
+        const res = json.result;
+        try {
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(res.popupData));
+        } catch (e) {}
+
+        const statusEl = document.getElementById('statusBericht');
+        statusEl.className = 'status success';
+        statusEl.textContent = `✅ Bovenaan opgeslagen (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`;
+
+        vulApp(res.popupData, res.produkt, res.hoeveelheid);
+        document.getElementById('customProduktPanel').classList.remove('active');
+        document.getElementById('customProduktInput').value = '';
+        document.getElementById('customHoeveelheidPanel').classList.remove('active');
+        document.getElementById('customHoeveelheidInput').value = '';
+        zetHuidigeDatumEnTijd();
+      } catch (err) {
+        toonFout(err.message || String(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Opslaan';
+      }
+    }
+
+    function toonFout(msg) {
+      const statusEl = document.getElementById('statusBericht');
+      statusEl.className = 'status error';
+      statusEl.textContent = '⚠️ ' + msg;
+    }
+
+    function wisStatus() {
+      const statusEl = document.getElementById('statusBericht');
+      statusEl.className = 'status';
+      statusEl.textContent = '';
+    }
+  </script>
+</body>
+</html>
