@@ -8,7 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Vocht Monitor">
   <link rel="manifest" href="./manifest.json">
-  <title>💧 Vocht Monitor — PWA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M64 22C64 22 30 61 30 82a34 34 0 0 0 68 0C98 61 64 22 64 22z' fill='%2338bdf8'/%3E%3Ccircle cx='52' cy='82' r='6' fill='%23e0f2fe' opacity='0.85'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M64 22C64 22 30 61 30 82a34 34 0 0 0 68 0C98 61 64 22 64 22z' fill='%2338bdf8'/%3E%3Ccircle cx='52' cy='82' r='6' fill='%23e0f2fe' opacity='0.85'/%3E%3C/svg%3E">
+  <title>Vocht Monitor — PWA</title>
   <style>
     * {
       box-sizing: border-box;
@@ -250,10 +252,10 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>💧 Vocht Monitor</h1>
+      <h1>Vocht Monitor</h1>
       <div class="header-actions">
-        <button type="button" class="small-btn" onclick="laadGegevens()">↻ Sync</button>
-        <button type="button" class="small-btn" onclick="toggleUrlBox()">⚙ URL</button>
+        <button type="button" class="small-btn" onclick="laadGegevens()">Sync</button>
+        <button type="button" class="small-btn" onclick="toggleUrlBox()">URL</button>
       </div>
     </div>
 
@@ -329,8 +331,8 @@
       </div>
 
       <div class="actions">
-        <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">🕒 Nu</button>
-        <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">💾 Opslaan</button>
+        <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">Nu</button>
+        <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan</button>
       </div>
 
       <div id="statusBericht" class="status"></div>
@@ -459,7 +461,7 @@
 
       const customProdOpt = document.createElement('option');
       customProdOpt.value = '__CUSTOM__';
-      customProdOpt.textContent = '➕ Custom product...';
+      customProdOpt.textContent = 'Custom product...';
       prodSelect.appendChild(customProdOpt);
 
       if (geselecteerdProdukt) {
@@ -483,7 +485,7 @@
 
       const customHoevOpt = document.createElement('option');
       customHoevOpt.value = '__CUSTOM__';
-      customHoevOpt.textContent = '➕ Custom hoeveelheid...';
+      customHoevOpt.textContent = 'Custom hoeveelheid...';
       hoevSelect.appendChild(customHoevOpt);
 
       if (geselecteerdeHoeveelheid) {
@@ -597,7 +599,7 @@
 
         const statusEl = document.getElementById('statusBericht');
         statusEl.className = 'status success';
-        statusEl.textContent = `✅ Bovenaan opgeslagen (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`;
+        statusEl.textContent = `Bovenaan opgeslagen (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`;
 
         vulApp(res.popupData, res.produkt, res.hoeveelheid);
         document.getElementById('customProduktPanel').classList.remove('active');
@@ -609,14 +611,14 @@
         toonFout(err.message || String(err));
       } finally {
         btn.disabled = false;
-        btn.textContent = '💾 Opslaan';
+        btn.textContent = 'Opslaan';
       }
     }
 
     function toonFout(msg) {
       const statusEl = document.getElementById('statusBericht');
       statusEl.className = 'status error';
-      statusEl.textContent = '⚠️ ' + msg;
+      statusEl.textContent = 'Fout: ' + msg;
     }
 
     function wisStatus() {
