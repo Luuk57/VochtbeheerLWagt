@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@
     .container {
       max-width: 560px;
       margin: 0 auto;
+      transition: max-width 0.2s ease;
     }
     .header {
       display: flex;
@@ -335,21 +336,81 @@
       width: 0%;
       transition: width 0.25s ease;
     }
+
+    /* Landscape / brede tablet-indeling */
+    @media (orientation: landscape) and (min-width: 640px) {
+      body {
+        padding: 14px 20px;
+      }
+      .container {
+        max-width: 1080px;
+      }
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .top-bar .header {
+        margin-bottom: 0;
+      }
+      .top-bar .tabs {
+        margin-bottom: 0;
+        min-width: 260px;
+      }
+      .top-bar-wrap {
+        margin-bottom: 12px;
+      }
+      #tabInvoer.active .card {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 16px;
+        align-items: start;
+      }
+      #tabInvoer.active .meter-box {
+        margin-bottom: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      #tabGrafiek.active .grafiek-body {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      #tabGrafiek.active .chart-canvas-wrap {
+        margin-bottom: 0;
+      }
+      #tabGrafiek.active canvas.staaf-grafiek {
+        height: 230px;
+      }
+      #tabGrafiek.active #grafiekLijst {
+        max-height: 250px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>Vocht Monitor</h1>
-      <div class="header-actions">
-        <button type="button" class="small-btn" onclick="laadGegevens()">Sync</button>
-        <button type="button" class="small-btn" onclick="toggleUrlBox()">URL</button>
-      </div>
-    </div>
+    <div class="top-bar-wrap">
+      <div class="top-bar">
+        <div class="header">
+          <h1>Vocht Monitor</h1>
+          <div class="header-actions">
+            <button type="button" class="small-btn" onclick="laadGegevens()">Sync</button>
+            <button type="button" class="small-btn" onclick="toggleUrlBox()">URL</button>
+          </div>
+        </div>
 
-    <div class="tabs">
-      <button type="button" id="tabBtnInvoer" class="tab-btn active" onclick="wisselTab('invoer')">Invoer</button>
-      <button type="button" id="tabBtnGrafiek" class="tab-btn" onclick="wisselTab('grafiek')">Grafiek</button>
+        <div class="tabs">
+          <button type="button" id="tabBtnInvoer" class="tab-btn active" onclick="wisselTab('invoer')">Invoer</button>
+          <button type="button" id="tabBtnGrafiek" class="tab-btn" onclick="wisselTab('grafiek')">Grafiek</button>
+        </div>
+      </div>
     </div>
 
     <div id="installBanner" class="install-banner">
@@ -381,55 +442,57 @@
           </div>
         </div>
 
-        <div class="row">
-          <div class="col">
-            <label for="datum">Datum</label>
-            <input type="date" id="datum" onchange="laadGegevens()">
+        <div>
+          <div class="row">
+            <div class="col">
+              <label for="datum">Datum</label>
+              <input type="date" id="datum" onchange="laadGegevens()">
+            </div>
+            <div class="col">
+              <label for="tijd">Tijd</label>
+              <input type="time" id="tijd">
+            </div>
           </div>
-          <div class="col">
-            <label for="tijd">Tijd</label>
-            <input type="time" id="tijd">
+
+          <div class="field">
+            <label for="produktSelect">Produkt</label>
+            <select id="produktSelect" onchange="bijProduktKeuze()">
+              <option value="">Laden...</option>
+            </select>
           </div>
-        </div>
 
-        <div class="field">
-          <label for="produktSelect">Produkt</label>
-          <select id="produktSelect" onchange="bijProduktKeuze()">
-            <option value="">Laden...</option>
-          </select>
-        </div>
+          <div id="customProduktPanel" class="custom-panel">
+            <label for="customProduktInput">Nieuw Custom Produkt</label>
+            <input type="text" id="customProduktInput" placeholder="Bijv. Bouillon, Melk, Soep...">
+            <label class="check-label">
+              <input type="checkbox" id="opslaanProduktCheck" checked>
+              Toevoegen aan Instellingen (kolom A)
+            </label>
+          </div>
 
-        <div id="customProduktPanel" class="custom-panel">
-          <label for="customProduktInput">Nieuw Custom Produkt</label>
-          <input type="text" id="customProduktInput" placeholder="Bijv. Bouillon, Melk, Soep...">
-          <label class="check-label">
-            <input type="checkbox" id="opslaanProduktCheck" checked>
-            Toevoegen aan Instellingen (kolom A)
-          </label>
-        </div>
+          <div class="field">
+            <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
+            <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
+              <option value="">Laden...</option>
+            </select>
+          </div>
 
-        <div class="field">
-          <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
-          <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
-            <option value="">Laden...</option>
-          </select>
-        </div>
+          <div id="customHoeveelheidPanel" class="custom-panel">
+            <label for="customHoeveelheidInput">Nieuwe Custom Hoeveelheid (ml)</label>
+            <input type="number" id="customHoeveelheidInput" min="1" step="1" placeholder="Bijv. 125">
+            <label class="check-label">
+              <input type="checkbox" id="opslaanHoeveelheidCheck" checked>
+              Toevoegen aan Instellingen (kolom B)
+            </label>
+          </div>
 
-        <div id="customHoeveelheidPanel" class="custom-panel">
-          <label for="customHoeveelheidInput">Nieuwe Custom Hoeveelheid (ml)</label>
-          <input type="number" id="customHoeveelheidInput" min="1" step="1" placeholder="Bijv. 125">
-          <label class="check-label">
-            <input type="checkbox" id="opslaanHoeveelheidCheck" checked>
-            Toevoegen aan Instellingen (kolom B)
-          </label>
-        </div>
+          <div class="actions">
+            <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">Nu</button>
+            <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan</button>
+          </div>
 
-        <div class="actions">
-          <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">Nu</button>
-          <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan</button>
+          <div id="statusBericht" class="status"></div>
         </div>
-
-        <div id="statusBericht" class="status"></div>
       </div>
     </div>
 
@@ -449,11 +512,13 @@
           <button type="button" id="periodeJaar" class="periode-btn" onclick="kiesPeriode('jaar')">Jaar</button>
         </div>
 
-        <div class="chart-canvas-wrap">
-          <canvas id="staafCanvas" class="staaf-grafiek" width="500" height="190"></canvas>
-        </div>
+        <div class="grafiek-body">
+          <div class="chart-canvas-wrap">
+            <canvas id="staafCanvas" class="staaf-grafiek" width="560" height="230"></canvas>
+          </div>
 
-        <div id="grafiekLijst"></div>
+          <div id="grafiekLijst"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -461,7 +526,7 @@
   <script>
     const STANDAARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
     const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
-    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v3';
+    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v5';
 
     let deferredPrompt = null;
     let huidigePeriode = 'dag';
@@ -469,7 +534,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=5').catch(function () {});
       });
     }
 

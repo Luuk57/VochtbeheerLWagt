@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lwagt-vocht-pwa-v3';
+const CACHE_NAME = 'lwagt-vocht-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -33,9 +33,19 @@ self.addEventListener('fetch', function (event) {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(event.request).then(function (cached) {
-        return cached || fetch(event.request);
-      })
+      fetch(event.request)
+        .then(function (networkResp) {
+          if (networkResp && networkResp.ok) {
+            const copy = networkResp.clone();
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(event.request, copy);
+            });
+          }
+          return networkResp;
+        })
+        .catch(function () {
+          return caches.match(event.request);
+        })
     );
   }
 });
