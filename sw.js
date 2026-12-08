@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lwagt-vocht-pwa-v5';
+const CACHE_NAME = 'lwagt-vocht-pwa-v8';
 const ASSETS = [
   './',
   './index.html',

@@ -613,7 +613,7 @@
   <script>
     const STANDAARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
     const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
-    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v7';
+    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v8';
     const DIALYSE_TIJDEN_KEY = 'lwagt_vocht_dialyse_tijden_v2';
     const LOKAAL_LOG_KEY = 'lwagt_vocht_lokaal_log_v1';
 
@@ -626,7 +626,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=7').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=8').catch(function () {});
       });
     }
 
@@ -1029,6 +1029,19 @@
 
       if (Array.isArray(data.invoerLijst)) {
         laatsteServerInvoer = data.invoerLijst;
+      }
+      // Neem ook lokale invoer mee als de serverlijst geen oudere/meerdaagse rijen bevat
+      const lokaleLogs = getLokaleLogs();
+      if (lokaleLogs.length) {
+        const bestaandeSleutels = new Set(
+          (laatsteServerInvoer || []).map(r => `${r.datum || r.date || ''}|${r.tijd || r.time || ''}|${Number(r.hoeveelheid || r.ml || 0)}`)
+        );
+        lokaleLogs.forEach(l => {
+          const sleutel = `${l.datum || ''}|${l.tijd || ''}|${Number(l.ml || 0)}`;
+          if (!bestaandeSleutels.has(sleutel)) {
+            laatsteServerInvoer.push({ datum: l.datum, tijd: l.tijd, hoeveelheid: l.ml });
+          }
+        });
       }
       updateTussenMeter(laatsteDagLimiet);
 
