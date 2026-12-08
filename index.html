@@ -346,14 +346,13 @@
     </div>
 
     <div id="urlBox" class="url-box">
-      <label for="scriptUrlInput">Apps Script Web-app URL (LWagt07122026)</label>
+      <label for="scriptUrlInput">Apps Script Web-app URL</label>
       <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
       <div class="actions" style="margin-top: 10px;">
         <button type="button" class="primary" onclick="bewaarScriptUrl()">URL opslaan &amp; laden</button>
       </div>
     </div>
 
-    <!-- TAB 1: INVOER -->
     <div id="tabInvoer" class="tab-panel active">
       <div class="card">
         <div class="meter-box">
@@ -422,7 +421,6 @@
       </div>
     </div>
 
-    <!-- TAB 2: GRAFIEK (DAG, WEEK, MAAND, JAAR) -->
     <div id="tabGrafiek" class="tab-panel">
       <div class="card">
         <div class="periode-bar">
@@ -433,7 +431,7 @@
         </div>
 
         <div id="grafiekTitel" style="font-size: 14px; font-weight: 700; color: #7dd3fc; margin-bottom: 10px;">
-          Limiet per Dag (1000 ml)
+          Gedronken vs Daglimiet (1000 ml/dag)
         </div>
 
         <div id="grafiekLijst"></div>
@@ -444,7 +442,7 @@
   <script>
     const STANDAARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
     const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
-    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v1';
+    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v2';
 
     let deferredPrompt = null;
     let huidigePeriode = 'dag';
@@ -479,6 +477,7 @@
       document.getElementById('tabGrafiek').classList.toggle('active', !isInvoer);
       if (!isInvoer) {
         renderGrafiekLijst();
+        laadGegevens();
       }
     }
 
@@ -505,7 +504,7 @@
       container.innerHTML = '';
 
       if (!items.length) {
-        container.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Geen gegevens beschikbaar.</div>';
+        container.innerHTML = '<div style="color:#fca5a5;font-size:13px;line-height:1.45;">Geen grafiekdata ontvangen. Controleer of je in Apps Script een <strong>Nieuwe versie</strong> hebt geïmplementeerd via Implementeren &gt; Implementaties beheren.</div>';
         return;
       }
 
@@ -610,9 +609,9 @@
 
       if (data.grafieken) {
         laatsteGrafieken = data.grafieken;
-        if (document.getElementById('tabGrafiek').classList.contains('active')) {
-          renderGrafiekLijst();
-        }
+      }
+      if (document.getElementById('tabGrafiek').classList.contains('active')) {
+        renderGrafiekLijst();
       }
 
       const prodSelect = document.getElementById('produktSelect');
