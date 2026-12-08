@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Vocht Monitor">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M64 22C64 22 30 61 30 82a34 34 0 0 0 68 0C98 61 64 22 64 22z' fill='%2338bdf8'/%3E%3Ccircle cx='52' cy='82' r='6' fill='%23e0f2fe' opacity='0.85'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Cpath d='M64 22C64 22 30 61 30 82a34 34 0 0 0 68 0C98 61 64 22 64 22z' fill='%2338bdf8'/%3E%3Ccircle cx='52' cy='82' r='6' fill='%23e0f2fe' opacity='0.85'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <title>Vocht Monitor — PWA</title>
   <style>
     * {
@@ -278,7 +278,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .periode-btn {
       padding: 9px 6px;
@@ -294,6 +294,18 @@
       background: #0284c7;
       color: #ffffff;
       border-color: #38bdf8;
+    }
+    .chart-canvas-wrap {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    canvas.staaf-grafiek {
+      width: 100%;
+      height: 190px;
+      display: block;
     }
     .grafiek-rij {
       background: #0f172a;
@@ -423,6 +435,13 @@
 
     <div id="tabGrafiek" class="tab-panel">
       <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+          <div id="grafiekTitel" style="font-size:14px;font-weight:700;color:#7dd3fc;">
+            Gedronken vs Daglimiet (1000 ml/dag)
+          </div>
+          <button type="button" class="small-btn" onclick="laadGegevens()">↻ Ververs</button>
+        </div>
+
         <div class="periode-bar">
           <button type="button" id="periodeDag" class="periode-btn active" onclick="kiesPeriode('dag')">Dag</button>
           <button type="button" id="periodeWeek" class="periode-btn" onclick="kiesPeriode('week')">Week</button>
@@ -430,8 +449,8 @@
           <button type="button" id="periodeJaar" class="periode-btn" onclick="kiesPeriode('jaar')">Jaar</button>
         </div>
 
-        <div id="grafiekTitel" style="font-size: 14px; font-weight: 700; color: #7dd3fc; margin-bottom: 10px;">
-          Gedronken vs Daglimiet (1000 ml/dag)
+        <div class="chart-canvas-wrap">
+          <canvas id="staafCanvas" class="staaf-grafiek" width="500" height="190"></canvas>
         </div>
 
         <div id="grafiekLijst"></div>
@@ -442,7 +461,7 @@
   <script>
     const STANDAARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
     const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
-    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v2';
+    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v3';
 
     let deferredPrompt = null;
     let huidigePeriode = 'dag';
@@ -490,6 +509,73 @@
       renderGrafiekLijst();
     }
 
+    function tekenStaafGrafiek(items) {
+      const canvas = document.getElementById('staafCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!items || !items.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('Nog geen grafiekdata', 16, 40);
+        return;
+      }
+
+      const zichtbaar = items.slice(-8);
+      const maxWaarde = Math.max(
+        1,
+        ...zichtbaar.map(i => Math.max(Number(i.gedronken || 0), Number(i.limiet || 0)))
+      );
+
+      const padLeft = 14;
+      const padRight = 14;
+      const padTop = 18;
+      const padBottom = 34;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+      const slotW = plotW / zichtbaar.length;
+      const barW = Math.max(18, Math.min(44, slotW * 0.55));
+
+      // Limiet-lijn (op basis van eerste zichtbare item)
+      const eersteLimiet = Number(zichtbaar[0].limiet || 0);
+      if (eersteLimiet > 0) {
+        const limietY = padTop + plotH - (eersteLimiet / maxWaarde) * plotH;
+        ctx.save();
+        ctx.strokeStyle = '#f87171';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, limietY);
+        ctx.lineTo(w - padRight, limietY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      zichtbaar.forEach((item, idx) => {
+        const ged = Number(item.gedronken || 0);
+        const lim = Number(item.limiet || 1000);
+        const barH = (ged / maxWaarde) * plotH;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + plotH - barH;
+
+        ctx.fillStyle = ged > lim ? '#ef4444' : (ged >= lim * 0.8 ? '#f59e0b' : '#22c55e');
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(ged), x + barW / 2, Math.max(12, y - 4));
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px sans-serif';
+        const kortLabel = String(item.label || '').slice(-5);
+        ctx.fillText(kortLabel, x + barW / 2, h - 12);
+      });
+    }
+
     function renderGrafiekLijst() {
       const titels = {
         dag: 'Gedronken vs Daglimiet (1000 ml/dag)',
@@ -500,11 +586,13 @@
       document.getElementById('grafiekTitel').textContent = titels[huidigePeriode] || '';
 
       const items = laatsteGrafieken[huidigePeriode] || [];
+      tekenStaafGrafiek(items);
+
       const container = document.getElementById('grafiekLijst');
       container.innerHTML = '';
 
       if (!items.length) {
-        container.innerHTML = '<div style="color:#fca5a5;font-size:13px;line-height:1.45;">Geen grafiekdata ontvangen. Controleer of je in Apps Script een <strong>Nieuwe versie</strong> hebt geïmplementeerd via Implementeren &gt; Implementaties beheren.</div>';
+        container.innerHTML = '<div style="color:#fca5a5;font-size:13px;line-height:1.45;">Geen grafiekdata ontvangen van Apps Script. Controleer of je in Apps Script bij <strong>Implementeren &gt; Implementaties beheren</strong> een <strong>Nieuwe versie</strong> hebt geïmplementeerd.</div>';
         return;
       }
 
@@ -587,7 +675,7 @@
 
       const datum = document.getElementById('datum').value;
       try {
-        const resp = await fetch(`${scriptUrl}?action=data&datum=${encodeURIComponent(datum)}`, {
+        const resp = await fetch(`${scriptUrl}?action=data&datum=${encodeURIComponent(datum)}&_t=${Date.now()}`, {
           method: 'GET'
         });
         const json = await resp.json();
