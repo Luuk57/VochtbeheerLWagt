@@ -25,7 +25,7 @@
       min-height: 100vh;
     }
     .container {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
     }
     .header {
@@ -54,6 +54,33 @@
       background: #1e293b;
       color: #e2e8f0;
       cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
     }
     .install-banner {
       display: none;
@@ -247,6 +274,55 @@
       color: #fca5a5;
       border: 1px solid #ef4444;
     }
+    .periode-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .periode-btn {
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .periode-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .grafiek-rij {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .grafiek-kop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .grafiek-balk-track {
+      width: 100%;
+      height: 12px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .grafiek-balk-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
   </style>
 </head>
 <body>
@@ -257,6 +333,11 @@
         <button type="button" class="small-btn" onclick="laadGegevens()">Sync</button>
         <button type="button" class="small-btn" onclick="toggleUrlBox()">URL</button>
       </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabBtnInvoer" class="tab-btn active" onclick="wisselTab('invoer')">Invoer</button>
+      <button type="button" id="tabBtnGrafiek" class="tab-btn" onclick="wisselTab('grafiek')">Grafiek</button>
     </div>
 
     <div id="installBanner" class="install-banner">
@@ -272,70 +353,91 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="meter-box">
-        <div class="meter-top">
-          <span>Gedronken:</span>
-          <span id="gedronkenTekst">0 / 1000 ml</span>
+    <!-- TAB 1: INVOER -->
+    <div id="tabInvoer" class="tab-panel active">
+      <div class="card">
+        <div class="meter-box">
+          <div class="meter-top">
+            <span>Gedronken:</span>
+            <span id="gedronkenTekst">0 / 1000 ml</span>
+          </div>
+          <div class="progress-track">
+            <div id="meterBalk" class="progress-fill"></div>
+          </div>
+          <div class="meter-bottom">
+            <span>Over:</span>
+            <span id="overTekst">1000 ml</span>
+          </div>
         </div>
-        <div class="progress-track">
-          <div id="meterBalk" class="progress-fill"></div>
+
+        <div class="row">
+          <div class="col">
+            <label for="datum">Datum</label>
+            <input type="date" id="datum" onchange="laadGegevens()">
+          </div>
+          <div class="col">
+            <label for="tijd">Tijd</label>
+            <input type="time" id="tijd">
+          </div>
         </div>
-        <div class="meter-bottom">
-          <span>Over:</span>
-          <span id="overTekst">1000 ml</span>
+
+        <div class="field">
+          <label for="produktSelect">Produkt</label>
+          <select id="produktSelect" onchange="bijProduktKeuze()">
+            <option value="">Laden...</option>
+          </select>
         </div>
-      </div>
 
-      <div class="row">
-        <div class="col">
-          <label for="datum">Datum</label>
-          <input type="date" id="datum" onchange="laadGegevens()">
+        <div id="customProduktPanel" class="custom-panel">
+          <label for="customProduktInput">Nieuw Custom Produkt</label>
+          <input type="text" id="customProduktInput" placeholder="Bijv. Bouillon, Melk, Soep...">
+          <label class="check-label">
+            <input type="checkbox" id="opslaanProduktCheck" checked>
+            Toevoegen aan Instellingen (kolom A)
+          </label>
         </div>
-        <div class="col">
-          <label for="tijd">Tijd</label>
-          <input type="time" id="tijd">
+
+        <div class="field">
+          <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
+          <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
+            <option value="">Laden...</option>
+          </select>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="produktSelect">Produkt</label>
-        <select id="produktSelect" onchange="bijProduktKeuze()">
-          <option value="">Laden...</option>
-        </select>
-      </div>
+        <div id="customHoeveelheidPanel" class="custom-panel">
+          <label for="customHoeveelheidInput">Nieuwe Custom Hoeveelheid (ml)</label>
+          <input type="number" id="customHoeveelheidInput" min="1" step="1" placeholder="Bijv. 125">
+          <label class="check-label">
+            <input type="checkbox" id="opslaanHoeveelheidCheck" checked>
+            Toevoegen aan Instellingen (kolom B)
+          </label>
+        </div>
 
-      <div id="customProduktPanel" class="custom-panel">
-        <label for="customProduktInput">Nieuw Custom Produkt</label>
-        <input type="text" id="customProduktInput" placeholder="Bijv. Bouillon, Melk, Soep...">
-        <label class="check-label">
-          <input type="checkbox" id="opslaanProduktCheck" checked>
-          Toevoegen aan Instellingen (kolom A)
-        </label>
-      </div>
+        <div class="actions">
+          <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">Nu</button>
+          <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan</button>
+        </div>
 
-      <div class="field">
-        <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
-        <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
-          <option value="">Laden...</option>
-        </select>
+        <div id="statusBericht" class="status"></div>
       </div>
+    </div>
 
-      <div id="customHoeveelheidPanel" class="custom-panel">
-        <label for="customHoeveelheidInput">Nieuwe Custom Hoeveelheid (ml)</label>
-        <input type="number" id="customHoeveelheidInput" min="1" step="1" placeholder="Bijv. 125">
-        <label class="check-label">
-          <input type="checkbox" id="opslaanHoeveelheidCheck" checked>
-          Toevoegen aan Instellingen (kolom B)
-        </label>
+    <!-- TAB 2: GRAFIEK (DAG, WEEK, MAAND, JAAR) -->
+    <div id="tabGrafiek" class="tab-panel">
+      <div class="card">
+        <div class="periode-bar">
+          <button type="button" id="periodeDag" class="periode-btn active" onclick="kiesPeriode('dag')">Dag</button>
+          <button type="button" id="periodeWeek" class="periode-btn" onclick="kiesPeriode('week')">Week</button>
+          <button type="button" id="periodeMaand" class="periode-btn" onclick="kiesPeriode('maand')">Maand</button>
+          <button type="button" id="periodeJaar" class="periode-btn" onclick="kiesPeriode('jaar')">Jaar</button>
+        </div>
+
+        <div id="grafiekTitel" style="font-size: 14px; font-weight: 700; color: #7dd3fc; margin-bottom: 10px;">
+          Limiet per Dag (1000 ml)
+        </div>
+
+        <div id="grafiekLijst"></div>
       </div>
-
-      <div class="actions">
-        <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">Nu</button>
-        <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan</button>
-      </div>
-
-      <div id="statusBericht" class="status"></div>
     </div>
   </div>
 
@@ -345,6 +447,8 @@
     const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v1';
 
     let deferredPrompt = null;
+    let huidigePeriode = 'dag';
+    let laatsteGrafieken = { dag: [], week: [], maand: [], jaar: [] };
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
@@ -364,6 +468,66 @@
       deferredPrompt.userChoice.then(function () {
         deferredPrompt = null;
         document.getElementById('installBanner').classList.remove('visible');
+      });
+    }
+
+    function wisselTab(tabNaam) {
+      const isInvoer = tabNaam === 'invoer';
+      document.getElementById('tabBtnInvoer').classList.toggle('active', isInvoer);
+      document.getElementById('tabBtnGrafiek').classList.toggle('active', !isInvoer);
+      document.getElementById('tabInvoer').classList.toggle('active', isInvoer);
+      document.getElementById('tabGrafiek').classList.toggle('active', !isInvoer);
+      if (!isInvoer) {
+        renderGrafiekLijst();
+      }
+    }
+
+    function kiesPeriode(periode) {
+      huidigePeriode = periode;
+      ['dag', 'week', 'maand', 'jaar'].forEach(p => {
+        const knop = document.getElementById('periode' + p.charAt(0).toUpperCase() + p.slice(1));
+        if (knop) knop.classList.toggle('active', p === periode);
+      });
+      renderGrafiekLijst();
+    }
+
+    function renderGrafiekLijst() {
+      const titels = {
+        dag: 'Gedronken vs Daglimiet (1000 ml/dag)',
+        week: 'Gedronken vs Weeklimiet (7000 ml/week)',
+        maand: 'Gedronken vs Maandlimiet (dagen × 1000 ml)',
+        jaar: 'Gedronken vs Jaarlimiet (dagen × 1000 ml)'
+      };
+      document.getElementById('grafiekTitel').textContent = titels[huidigePeriode] || '';
+
+      const items = laatsteGrafieken[huidigePeriode] || [];
+      const container = document.getElementById('grafiekLijst');
+      container.innerHTML = '';
+
+      if (!items.length) {
+        container.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Geen gegevens beschikbaar.</div>';
+        return;
+      }
+
+      items.slice().reverse().forEach(item => {
+        const gedronken = Number(item.gedronken || 0);
+        const limiet = Number(item.limiet || 1000);
+        const pct = limiet > 0 ? Math.min(100, Math.round((gedronken / limiet) * 100)) : 0;
+        const isOver = gedronken > limiet;
+        const kleur = isOver ? '#ef4444' : (gedronken >= limiet * 0.8 ? '#f59e0b' : '#22c55e');
+
+        const rij = document.createElement('div');
+        rij.className = 'grafiek-rij';
+        rij.innerHTML = `
+          <div class="grafiek-kop">
+            <span>${item.label}</span>
+            <span class="${isOver ? 'over-limiet' : ''}">${gedronken} / ${limiet} ml (${pct}%)</span>
+          </div>
+          <div class="grafiek-balk-track">
+            <div class="grafiek-balk-fill" style="width:${pct}%;background:${kleur};"></div>
+          </div>
+        `;
+        container.appendChild(rij);
       });
     }
 
@@ -443,6 +607,13 @@
 
     function vulApp(data, geselecteerdProdukt, geselecteerdeHoeveelheid) {
       updateMeter(data.dagTotaal, data.overMl, data.dagLimiet);
+
+      if (data.grafieken) {
+        laatsteGrafieken = data.grafieken;
+        if (document.getElementById('tabGrafiek').classList.contains('active')) {
+          renderGrafiekLijst();
+        }
+      }
 
       const prodSelect = document.getElementById('produktSelect');
       prodSelect.innerHTML = '';
