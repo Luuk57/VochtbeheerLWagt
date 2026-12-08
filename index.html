@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>Vocht Monitor — PWA</title>
+  <title>Vocht Monitor — Blad Vocht</title>
   <style>
     * {
       box-sizing: border-box;
@@ -81,32 +81,6 @@
     }
     .tab-panel.active {
       display: block;
-    }
-    .install-banner {
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: #0c2a3e;
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-    .install-banner.visible {
-      display: flex;
-    }
-    .install-btn {
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      background: #38bdf8;
-      color: #0f172a;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
     }
     .url-box {
       display: none;
@@ -456,16 +430,11 @@
       </div>
     </div>
 
-    <div id="installBanner" class="install-banner">
-      <span>Installeer Vocht Monitor als app op je apparaat.</span>
-      <button type="button" id="installBtn" class="install-btn" onclick="installeerPwa()">Installeren</button>
-    </div>
-
     <div id="urlBox" class="url-box">
-      <label for="scriptUrlInput">Apps Script Web-app URL</label>
+      <label for="scriptUrlInput">Apps Script Web-app URL (blad Vocht)</label>
       <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
       <div class="actions" style="margin-top: 10px;">
-        <button type="button" class="primary" onclick="bewaarScriptUrl()">URL opslaan &amp; laden</button>
+        <button type="button" class="primary" onclick="bewaarScriptUrl()">URL opslaan &amp; laden uit Vocht</button>
       </div>
     </div>
 
@@ -473,7 +442,7 @@
       <div class="card">
         <div class="meters-stack">
           <div class="meter-box">
-            <div class="meter-title">DAGLIMIET (24 UUR)</div>
+            <div class="meter-title">DAGLIMIET (24 UUR — BLAD VOCHT)</div>
             <div class="meter-top">
               <span>Gedronken:</span>
               <span id="gedronkenTekst">0 / 1000 ml</span>
@@ -491,27 +460,27 @@
             <div class="meter-title" id="tussenVensterTitel">TUSSEN DIALYSE 1 STOP &amp; DIALYSE 2 START</div>
             <div class="meter-top">
               <span>Tussenvenster:</span>
-              <span id="tussenGedronkenTekst">0 / 500 ml</span>
+              <span id="tussenGedronkenTekst">0 / 0 ml</span>
             </div>
             <div class="progress-track">
               <div id="tussenMeterBalk" class="progress-fill"></div>
             </div>
             <div class="meter-bottom">
-              <span id="tussenDuurTekst">Duur: 12,0 uur</span>
-              <span id="tussenOverTekst">Over: 500 ml</span>
+              <span id="tussenDuurTekst">Duur: 0,0 uur</span>
+              <span id="tussenOverTekst">Over: 0 ml</span>
             </div>
           </div>
 
           <div class="dialyse-tijden-box">
-            <div class="dialyse-tijden-kop">Nachtdialyse datum &amp; tijd (1000 ml / 24 uur)</div>
+            <div class="dialyse-tijden-kop">Nachtdialyse datum &amp; tijd (opgeslagen in blad Vocht)</div>
             <div class="dialyse-groep">
               <div class="dialyse-sublabel">Stop dialyse 1</div>
               <div class="row">
                 <div class="col">
-                  <input type="date" id="stopDialyse1Datum" onchange="bewaarDialyseTijden()">
+                  <input type="date" id="stopDialyse1Datum" onchange="bewaarDialyseTijdenInSheet()">
                 </div>
                 <div class="col">
-                  <input type="time" id="stopDialyse1" value="07:00" onchange="bewaarDialyseTijden()">
+                  <input type="time" id="stopDialyse1" onchange="bewaarDialyseTijdenInSheet()">
                 </div>
               </div>
             </div>
@@ -519,10 +488,10 @@
               <div class="dialyse-sublabel">Start dialyse 2</div>
               <div class="row">
                 <div class="col">
-                  <input type="date" id="startDialyse2Datum" onchange="bewaarDialyseTijden()">
+                  <input type="date" id="startDialyse2Datum" onchange="bewaarDialyseTijdenInSheet()">
                 </div>
                 <div class="col">
-                  <input type="time" id="startDialyse2" value="22:00" onchange="bewaarDialyseTijden()">
+                  <input type="time" id="startDialyse2" onchange="bewaarDialyseTijdenInSheet()">
                 </div>
               </div>
             </div>
@@ -544,7 +513,7 @@
           <div class="field">
             <label for="produktSelect">Produkt</label>
             <select id="produktSelect" onchange="bijProduktKeuze()">
-              <option value="">Laden...</option>
+              <option value="">Laden uit Vocht...</option>
             </select>
           </div>
 
@@ -560,7 +529,7 @@
           <div class="field">
             <label for="hoeveelheidSelect">Hoeveelheid (ml)</label>
             <select id="hoeveelheidSelect" onchange="bijHoeveelheidKeuze()">
-              <option value="">Laden...</option>
+              <option value="">Laden uit Vocht...</option>
             </select>
           </div>
 
@@ -575,7 +544,7 @@
 
           <div class="actions">
             <button type="button" class="secondary" onclick="zetHuidigeDatumEnTijd(); laadGegevens();">Nu</button>
-            <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan</button>
+            <button type="button" id="opslaanBtn" class="primary" onclick="opslaanInvoer()">Opslaan in Vocht</button>
           </div>
 
           <div id="statusBericht" class="status"></div>
@@ -613,11 +582,7 @@
   <script>
     const STANDAARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPexCfKgfYnv-i9bT_Y7WJHBGCKmFivPhlesciSwe8qCaz77CyutpLXu3C-vmLJmy4/exec';
     const URL_STORAGE_KEY = 'lwagt_vocht_script_url_v1';
-    const CACHE_STORAGE_KEY = 'lwagt_vocht_pwa_cache_v8';
-    const DIALYSE_TIJDEN_KEY = 'lwagt_vocht_dialyse_tijden_v2';
-    const LOKAAL_LOG_KEY = 'lwagt_vocht_lokaal_log_v1';
 
-    let deferredPrompt = null;
     let huidigePeriode = 'dag';
     let laatsteGrafieken = { dag: [], week: [], maand: [], jaar: [] };
     let laatsteDagTotaal = 0;
@@ -625,23 +590,13 @@
     let laatsteServerInvoer = [];
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=8').catch(function () {});
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { r.unregister(); });
       });
     }
-
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBanner').classList.add('visible');
-    });
-
-    function installeerPwa() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function () {
-        deferredPrompt = null;
-        document.getElementById('installBanner').classList.remove('visible');
+    if ('caches' in window) {
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) { caches.delete(k); });
       });
     }
 
@@ -674,50 +629,17 @@
       const startMs = combineerDatumEnTijdMs(startDatum, startTijd);
 
       if (stopMs === null || startMs === null || startMs <= stopMs) {
-        return {
-          geldig: false,
-          uren: 0,
-          limietMl: 0,
-          stopMs: stopMs,
-          startMs: startMs
-        };
+        return { geldig: false, uren: 0, limietMl: 0, stopMs: stopMs, startMs: startMs };
       }
 
       const uren = (startMs - stopMs) / (1000 * 60 * 60);
       const limietMl = Math.round(limietDag * (uren / 24));
-      return {
-        geldig: true,
-        uren: uren,
-        limietMl: limietMl,
-        stopMs: stopMs,
-        startMs: startMs
-      };
-    }
-
-    function getLokaleLogs() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(LOKAAL_LOG_KEY) || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function voegLokaleLogToe(datum, tijd, ml) {
-      const logs = getLokaleLogs();
-      logs.push({ datum: datum, tijd: tijd, ml: Number(ml || 0) });
-      const beperkt = logs.slice(-250);
-      try {
-        localStorage.setItem(LOKAAL_LOG_KEY, JSON.stringify(beperkt));
-      } catch (e) {}
+      return { geldig: true, uren: uren, limietMl: limietMl, stopMs: stopMs, startMs: startMs };
     }
 
     function berekenGedronkenInVenster(stopMs, startMs) {
       if (stopMs === null || startMs === null || startMs <= stopMs) return 0;
-
-      const bronLijst = (Array.isArray(laatsteServerInvoer) && laatsteServerInvoer.length)
-        ? laatsteServerInvoer
-        : getLokaleLogs();
+      const bronLijst = Array.isArray(laatsteServerInvoer) ? laatsteServerInvoer : [];
 
       return bronLijst.reduce((som, item) => {
         const dStr = item.datum || item.date || '';
@@ -731,51 +653,11 @@
       }, 0);
     }
 
-    function laadDialyseTijden() {
-      const vandaag = new Date();
-      const morgen = new Date(vandaag);
-      morgen.setDate(vandaag.getDate() + 1);
-
-      const standaardStopDatum = formatDatumIso(vandaag);
-      const standaardStartDatum = formatDatumIso(morgen);
-
-      try {
-        const saved = JSON.parse(localStorage.getItem(DIALYSE_TIJDEN_KEY) || 'null');
-        document.getElementById('stopDialyse1Datum').value = (saved && saved.stopDialyse1Datum) ? saved.stopDialyse1Datum : standaardStopDatum;
-        document.getElementById('stopDialyse1').value = (saved && saved.stopDialyse1) ? saved.stopDialyse1 : '07:00';
-        document.getElementById('startDialyse2Datum').value = (saved && saved.startDialyse2Datum) ? saved.startDialyse2Datum : standaardStartDatum;
-        document.getElementById('startDialyse2').value = (saved && saved.startDialyse2) ? saved.startDialyse2 : '22:00';
-      } catch (e) {
-        document.getElementById('stopDialyse1Datum').value = standaardStopDatum;
-        document.getElementById('stopDialyse1').value = '07:00';
-        document.getElementById('startDialyse2Datum').value = standaardStartDatum;
-        document.getElementById('startDialyse2').value = '22:00';
-      }
-    }
-
-    function bewaarDialyseTijden() {
-      const stopDatum = document.getElementById('stopDialyse1Datum').value;
-      const stopTijd = document.getElementById('stopDialyse1').value || '07:00';
-      const startDatum = document.getElementById('startDialyse2Datum').value;
-      const startTijd = document.getElementById('startDialyse2').value || '22:00';
-
-      try {
-        localStorage.setItem(DIALYSE_TIJDEN_KEY, JSON.stringify({
-          stopDialyse1Datum: stopDatum,
-          stopDialyse1: stopTijd,
-          startDialyse2Datum: startDatum,
-          startDialyse2: startTijd
-        }));
-      } catch (e) {}
-
-      updateTussenMeter(laatsteDagLimiet);
-    }
-
     function updateTussenMeter(dagLimiet) {
       const stopDatum = document.getElementById('stopDialyse1Datum').value;
-      const stopTijd = document.getElementById('stopDialyse1').value || '07:00';
+      const stopTijd = document.getElementById('stopDialyse1').value;
       const startDatum = document.getElementById('startDialyse2Datum').value;
-      const startTijd = document.getElementById('startDialyse2').value || '22:00';
+      const startTijd = document.getElementById('startDialyse2').value;
 
       const venster = berekenTussenVenster(stopDatum, stopTijd, startDatum, startTijd, dagLimiet);
       const titelEl = document.getElementById('tussenVensterTitel');
@@ -785,16 +667,16 @@
       const balkEl = document.getElementById('tussenMeterBalk');
 
       titelEl.textContent =
-        `STOP 1 (${formatDatumKort(stopDatum)} ${stopTijd}) → START 2 (${formatDatumKort(startDatum)} ${startTijd})`;
+        `STOP 1 (${formatDatumKort(stopDatum)} ${stopTijd || '--:--'}) → START 2 (${formatDatumKort(startDatum)} ${startTijd || '--:--'})`;
 
       if (!venster.geldig) {
-        duurEl.textContent = 'Controleer datum/tijd (start 2 moet na stop 1 liggen)';
+        duurEl.textContent = 'Stel datum & tijd in blad Vocht in';
         tekstEl.textContent = '0 / 0 ml';
         overEl.textContent = 'Over: 0 ml';
         balkEl.style.width = '0%';
-        balkEl.style.backgroundColor = '#ef4444';
-        tekstEl.classList.add('over-limiet');
-        overEl.classList.add('over-limiet');
+        balkEl.style.backgroundColor = '#64748b';
+        tekstEl.classList.remove('over-limiet');
+        overEl.classList.remove('over-limiet');
         return;
       }
 
@@ -817,6 +699,38 @@
         tekstEl.classList.remove('over-limiet');
         overEl.classList.remove('over-limiet');
         balkEl.style.backgroundColor = ged >= limiet * 0.8 ? '#f59e0b' : '#22c55e';
+      }
+    }
+
+    async function bewaarDialyseTijdenInSheet() {
+      const scriptUrl = getScriptUrl();
+      const stopDatum = document.getElementById('stopDialyse1Datum').value;
+      const stopTijd = document.getElementById('stopDialyse1').value;
+      const startDatum = document.getElementById('startDialyse2Datum').value;
+      const startTijd = document.getElementById('startDialyse2').value;
+
+      updateTussenMeter(laatsteDagLimiet);
+
+      if (!scriptUrl) return;
+
+      try {
+        const resp = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'bewaarDialyse',
+            stopDialyse1Datum: stopDatum,
+            stopDialyse1Tijd: stopTijd,
+            startDialyse2Datum: startDatum,
+            startDialyse2Tijd: startTijd
+          })
+        });
+        const json = await resp.json();
+        if (json.ok && json.data) {
+          vulApp(json.data);
+        }
+      } catch (err) {
+        toonFout(err.message || String(err));
       }
     }
 
@@ -852,7 +766,7 @@
       if (!items || !items.length) {
         ctx.fillStyle = '#94a3b8';
         ctx.font = '14px sans-serif';
-        ctx.fillText('Nog geen grafiekdata', 16, 40);
+        ctx.fillText('Nog geen grafiekdata in blad Vocht', 16, 40);
         return;
       }
 
@@ -909,10 +823,10 @@
 
     function renderGrafiekLijst() {
       const titels = {
-        dag: 'Gedronken vs Daglimiet (1000 ml/dag)',
-        week: 'Gedronken vs Weeklimiet (7000 ml/week)',
-        maand: 'Gedronken vs Maandlimiet (dagen × 1000 ml)',
-        jaar: 'Gedronken vs Jaarlimiet (dagen × 1000 ml)'
+        dag: 'Gedronken vs Daglimiet (blad Vocht)',
+        week: 'Gedronken vs Weeklimiet (blad Vocht)',
+        maand: 'Gedronken vs Maandlimiet (blad Vocht)',
+        jaar: 'Gedronken vs Jaarlimiet (blad Vocht)'
       };
       document.getElementById('grafiekTitel').textContent = titels[huidigePeriode] || '';
 
@@ -923,7 +837,7 @@
       container.innerHTML = '';
 
       if (!items.length) {
-        container.innerHTML = '<div style="color:#fca5a5;font-size:13px;line-height:1.45;">Geen grafiekdata ontvangen van Apps Script. Controleer of je in Apps Script bij <strong>Implementeren &gt; Implementaties beheren</strong> een <strong>Nieuwe versie</strong> hebt geïmplementeerd.</div>';
+        container.innerHTML = '<div style="color:#fca5a5;font-size:13px;line-height:1.45;">Geen grafiekdata ontvangen vanuit blad Vocht.</div>';
         return;
       }
 
@@ -967,23 +881,12 @@
     }
 
     window.onload = function () {
-      laadDialyseTijden();
       zetHuidigeDatumEnTijd();
-      updateTussenMeter(1000);
-
-      try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_STORAGE_KEY) || 'null');
-        if (cached && cached.producten) {
-          vulApp(cached);
-        }
-      } catch (e) {}
-
       if (!getScriptUrl()) {
         document.getElementById('urlBox').classList.add('open');
-        toonFout('Vul eerst je Apps Script Web-app URL in via de URL-balk hierboven.');
+        toonFout('Vul eerst je Apps Script Web-app URL in via de URL-knop.');
         return;
       }
-
       laadGegevens();
     };
 
@@ -1012,9 +915,6 @@
         if (!json.ok) {
           throw new Error(json.error || 'Ophalen mislukt');
         }
-        try {
-          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(json.data));
-        } catch (e) {}
         vulApp(json.data);
         wisStatus();
       } catch (err) {
@@ -1027,21 +927,15 @@
       laatsteDagLimiet = Number(data.dagLimiet || 1000);
       updateMeter(laatsteDagTotaal, data.overMl, laatsteDagLimiet);
 
+      if (data.dialyse) {
+        if (data.dialyse.stopDatum) document.getElementById('stopDialyse1Datum').value = data.dialyse.stopDatum;
+        if (data.dialyse.stopTijd) document.getElementById('stopDialyse1').value = data.dialyse.stopTijd;
+        if (data.dialyse.startDatum) document.getElementById('startDialyse2Datum').value = data.dialyse.startDatum;
+        if (data.dialyse.startTijd) document.getElementById('startDialyse2').value = data.dialyse.startTijd;
+      }
+
       if (Array.isArray(data.invoerLijst)) {
         laatsteServerInvoer = data.invoerLijst;
-      }
-      // Neem ook lokale invoer mee als de serverlijst geen oudere/meerdaagse rijen bevat
-      const lokaleLogs = getLokaleLogs();
-      if (lokaleLogs.length) {
-        const bestaandeSleutels = new Set(
-          (laatsteServerInvoer || []).map(r => `${r.datum || r.date || ''}|${r.tijd || r.time || ''}|${Number(r.hoeveelheid || r.ml || 0)}`)
-        );
-        lokaleLogs.forEach(l => {
-          const sleutel = `${l.datum || ''}|${l.tijd || ''}|${Number(l.ml || 0)}`;
-          if (!bestaandeSleutels.has(sleutel)) {
-            laatsteServerInvoer.push({ datum: l.datum, tijd: l.tijd, hoeveelheid: l.ml });
-          }
-        });
       }
       updateTussenMeter(laatsteDagLimiet);
 
@@ -1205,15 +1099,9 @@
         }
 
         const res = json.result;
-        voegLokaleLogToe(ingevoerdeDatum, ingevoerdeTijd, ingevoerdeMl);
-
-        try {
-          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(res.popupData));
-        } catch (e) {}
-
         const statusEl = document.getElementById('statusBericht');
         statusEl.className = 'status success';
-        statusEl.textContent = `Bovenaan opgeslagen (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`;
+        statusEl.textContent = `Opgeslagen in blad Vocht (rij ${res.rij}): ${res.produkt} — ${res.hoeveelheid} ml.`;
 
         vulApp(res.popupData, res.produkt, res.hoeveelheid);
         document.getElementById('customProduktPanel').classList.remove('active');
@@ -1225,7 +1113,7 @@
         toonFout(err.message || String(err));
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Opslaan';
+        btn.textContent = 'Opslaan in Vocht';
       }
     }
 
