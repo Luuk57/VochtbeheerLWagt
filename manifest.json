@@ -1,24 +1,23 @@
 {
-  "name": "Vocht Monitor — L. Wagt",
-  "short_name": "Vocht Monitor",
-  "start_url": "./index.html",
+  "name": "Dialyse Beheer Systeem",
+  "short_name": "Dialyse",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "orientation": "portrait-primary",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0284c7",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
